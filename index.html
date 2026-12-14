@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nuclear AI Lab Online</title>
+<style>
+:root{color-scheme:dark;--bg:#07111f;--panel:#101f33;--line:#29415e;--cyan:#54d8ff;--green:#8bf0c2;--muted:#a9bbcf}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#14304b 0,#07111f 45%);font:16px system-ui;color:#eaf4ff}
+main{max-width:1000px;margin:auto;padding:22px}.top{display:flex;gap:14px;align-items:center;margin-bottom:18px}.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,#1d789b,#17375b);display:grid;place-items:center;font-size:25px}
+h1{font-size:clamp(24px,5vw,38px);margin:0}.sub{color:var(--muted);margin-top:3px}
+.panel{background:#101f33eF;border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 12px 35px #0003}
+label{display:block;color:#c6d9eb;margin-bottom:8px;font-weight:650}
+textarea{width:100%;min-height:125px;resize:vertical;background:#071525;color:#f1f8ff;border:1px solid #365473;border-radius:12px;padding:14px;font:inherit;outline:none}
+textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #54d8ff22}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button{border:0;border-radius:12px;padding:12px 18px;font-weight:750;font-size:15px;cursor:pointer}
+.primary{background:linear-gradient(100deg,#47c9ed,#77e5bd);color:#062033}.secondary{background:#1a3049;color:#d8eaff;border:1px solid #385674}
+button:disabled{opacity:.5;cursor:wait}.hint{color:var(--muted);font-size:13px;line-height:1.5}
+.status{margin-left:auto;color:var(--green);font-size:13px}.examples{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{font-size:13px;padding:8px 10px;border:1px solid #35516d;border-radius:20px;background:#142941;color:#d7ebff;cursor:pointer}
+#answer{white-space:pre-wrap;line-height:1.65;color:#e5f1ff}.empty{color:#91a9c2}
+h2{font-size:19px;margin:0 0 12px}.warning{border-left:3px solid #e8b85c;padding:10px 13px;background:#332b1c66;color:#f2dfb9;border-radius:7px;font-size:13px;line-height:1.5}
+.foot{color:#829bb4;font-size:12px;text-align:center;padding:16px}
+@media(max-width:600px){main{padding:14px}.panel{padding:14px}.status{width:100%;margin:0}}
+</style>
+</head>
+<body><main>
+<header class="top"><div class="logo">⚛</div><div><h1>Nuclear AI Lab <span style="color:var(--cyan)">Online</span></h1><div class="sub">Учебная лаборатория ядерной физики с ИИ и поиском в интернете</div></div></header>
+<section class="panel">
+<label for="question">Опиши ядерную ситуацию своими словами</label>
+<textarea id="question" placeholder="Например: что происходит, когда нейтрон взаимодействует с ядром урана-235? Объясни на уровне школьной физики."></textarea>
+<div class="row"><button class="primary" id="go">⚛ Проанализировать</button><button class="secondary" id="clear">Очистить</button><span class="status" id="status">● Готов к запросу</span></div>
+<div class="examples">
+<span class="chip">Протон и кислород-16</span><span class="chip">Изотопы водорода</span><span class="chip">Деление и синтез</span><span class="chip">Как работает ядерный реактор?</span>
+</div>
+</section>
+<section class="panel"><h2>Ответ ИИ</h2><div id="answer" class="empty">Здесь появится разбор: физические процессы, что известно достоверно, что является приближением, и ссылки на источники.</div></section>
+<section class="panel"><h2>Как работает лаборатория</h2><p class="hint">ИИ получает твой вопрос, при необходимости ищет свежие научные сведения в интернете и формирует понятное объяснение. Анимация и численные результаты не выдаются за экспериментальные данные, если для них нет проверенной физической модели.</p>
+<div class="warning">Это образовательный инструмент, а не симулятор реального реактора. Он не рассчитывает проектирование, запуск, критичность, мощность, геометрию, охлаждение, защиту или параметры ядерного оружия. Для опасных или практически применимых запросов ИИ ограничится безопасным общим объяснением.</div></section>
+<div class="foot">Для работы нужен сервер и ключ API. Не вставляй секретный ключ в HTML и не отправляй его в чат.</div>
+</main>
+<script>
+const q=document.querySelector('#question'), ans=document.querySelector('#answer'), status=document.querySelector('#status'), go=document.querySelector('#go');
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{q.value=c.textContent; q.focus()});
+document.querySelector('#clear').onclick=()=>{q.value='';ans.textContent='Здесь появится разбор.';ans.className='empty';status.textContent='● Готов к запросу'};
+go.onclick=async()=>{
+ const prompt=q.value.trim(); if(!prompt){status.textContent='Напиши вопрос';return}
+ go.disabled=true;status.textContent='◌ ИИ анализирует…';ans.className='';ans.textContent='Подключаюсь к ИИ и проверяю сведения в интернете…';
+ try{
+  const r=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:prompt})});
+  const data=await r.json(); if(!r.ok) throw new Error(data.error||'Ошибка сервера');
+  ans.textContent=data.answer||'ИИ не вернул текст.';status.textContent='● Ответ получен';
+ }catch(e){ans.textContent='Не удалось получить ответ: '+e.message+'\n\nПроверь, что сервер запущен, API-ключ настроен и есть подключение к интернету.';status.textContent='● Ошибка подключения'}
+ finally{go.disabled=false}
+};
+</script></body></html>

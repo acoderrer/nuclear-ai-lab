@@ -1,0 +1,12 @@
+{
+  "name": "nuclear-ai-lab-online",
+  "version": "1.0.1",
+  "private": true,
+  "description": "Educational nuclear physics AI lab",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
